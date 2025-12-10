@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - ElectroStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f2f3f7;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #fff;
+            padding: 25px 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 {
+            color: #ff5722;
+            margin-bottom: 20px;
+        }
+
+        nav {
+            margin-bottom: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            padding: 10px 18px;
+            margin-right: 10px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            background: linear-gradient(135deg, #f57c00, #e65100);
+            transform: scale(1.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: #fff;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tbody tr:hover {
+            background-color: #fff3e0;
+            transform: scale(1.01);
+            transition: 0.3s;
+        }
+
+        a.toggle-link, a.complete-link {
+            text-decoration: none;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        a.toggle-link { background: #28a745; }
+        a.toggle-link:hover { background: #218838; transform: scale(1.05); }
+
+        a.complete-link { background: #007bff; }
+        a.complete-link:hover { background: #0056b3; transform: scale(1.05); }
+
+        /* Flash Messages */
+        .flash-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+        }
+
+        .flash {
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            min-width: 250px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeOut 5s forwards;
+        }
+
+        .flash-success { background-color: #28a745; }
+        .flash-error { background-color: #dc3545; }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            th { position: absolute; top: -9999px; left: -9999px; }
+            td { padding: 10px; position: relative; padding-left: 50%; text-align: left; }
+            td:before {
+                position: absolute;
+                top: 10px;
+                left: 15px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                font-weight: bold;
+                content: attr(data-label);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="container">
+    <h1>Admin Dashboard</h1>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+
+    <!-- Users Section -->
+    <h2>Users</h2>
+    {% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td data-label="Username">{{ user.username }}</td>
+                <td data-label="Status">{{ 'Active' if user.is_active else 'Inactive' }}</td>
+                <td data-label="Action"><a href="{{ url_for('toggle_user', user_id=user.id) }}" class="toggle-link">Toggle</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No users found.</p>
+    {% endif %}
+
+    <!-- Products Section -->
+    <h2>Products</h2>
+    {% if products %}
+    <table>
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Price (₹)</th>
+                <th>Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td data-label="Product Name">{{ product.name }}</td>
+                <td data-label="Price">₹{{ product.price }}</td>
+                <td data-label="Stock">{{ product.stock }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No products found.</p>
+    {% endif %}
+
+    <!-- Sales Section -->
+    <h2>Sales</h2>
+    {% if sales %}
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Product</th>
+                <th>Customer</th>
+                <th>Quantity</th>
+                <th>Total (₹)</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td data-label="Order ID">{{ sale.order_id }}</td>
+                <td data-label="Product">{{ sale.product.name }}</td>
+                <td data-label="Customer">{{ sale.user.username }}</td>
+                <td data-label="Quantity">{{ sale.quantity }}</td>
+                <td data-label="Total">₹{{ sale.total_price }}</td>
+                <td data-label="Date & Time">{{ sale.sale_date.strftime("%d-%m-%Y %H:%M:%S") }}</td>
+                <td data-label="Status">{{ sale.status }}</td>
+                <td data-label="Action">
+                    {% if sale.status == "Pending" %}
+                        <a href="{{ url_for('mark_complete', sale_id=sale.id) }}" class="complete-link">Mark Complete</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No sales found.</p>
+    {% endif %}
+</div>
+
+<script>
+  setTimeout(() => { document.querySelectorAll('.flash').forEach(f => f.remove()); }, 5000);
+</script>
+
+</body>
+</html>

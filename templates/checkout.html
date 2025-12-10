@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout - ElectroStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff5722;
+            margin-bottom: 25px;
+        }
+
+        nav {
+            margin-bottom: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px 15px;
+            margin: 0 5px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            background: linear-gradient(135deg, #f57c00, #e65100);
+            transform: scale(1.05);
+        }
+
+        .checkout-details p {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .checkout-details .btn {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+            color: white;
+            padding: 14px 28px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .checkout-details .btn:hover {
+            background: linear-gradient(135deg, #388e3c, #2e7d32);
+            transform: scale(1.05);
+        }
+
+        /* Flash messages */
+        .flash-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .flash {
+            padding: 10px 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: bold;
+            opacity: 0.95;
+            animation: fadein 0.5s, fadeout 0.5s 4.5s;
+        }
+
+        .flash-success { background-color: #28a745; }
+        .flash-error { background-color: #dc3545; }
+
+        @keyframes fadein {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 0.95; transform: translateY(0); }
+        }
+
+        @keyframes fadeout {
+            from { opacity: 0.95; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="container">
+    <h1>Checkout</h1>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('shop') }}">Shop</a>
+        <a href="{{ url_for('cart') }}">Cart</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+
+    <div class="checkout-details">
+        <p>Total Amount: ₹{{ total }}</p>
+        
+        <form method="POST" action="{{ url_for('checkout') }}">
+            <button class="btn" type="submit">Confirm Order</button>
+        </form>
+    </div>
+</div>
+
+<script>
+  setTimeout(() => {
+    const flashes = document.querySelectorAll('.flash');
+    flashes.forEach(f => f.remove());
+  }, 5000);
+</script>
+
+</body>
+</html>

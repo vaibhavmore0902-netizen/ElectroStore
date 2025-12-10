@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shop - ElectroStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background-color: #f2f3f7;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+
+        h1 {
+            color: #232f3e;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        nav {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(135deg, #ff9900, #e68a00);
+            padding: 10px 18px;
+            margin: 0 5px;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        nav a:hover {
+            background: linear-gradient(135deg, #e68a00, #cc7a00);
+            transform: scale(1.05);
+        }
+
+        /* Search Bar */
+        .search-bar {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .search-bar input[type="text"] {
+            width: 50%;
+            max-width: 400px;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .search-bar button {
+            padding: 10px 16px;
+            border: none;
+            background: linear-gradient(135deg, #ff9900, #e68a00);
+            color: #fff;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-left: 8px;
+        }
+
+        .search-bar button:hover {
+            background: linear-gradient(135deg, #e68a00, #cc7a00);
+            transform: scale(1.05);
+        }
+
+        /* Flash Messages */
+        .flash-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+        }
+
+        .flash {
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            min-width: 250px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeOut 5s forwards;
+        }
+
+        .flash-success { background-color: #28a745; }
+        .flash-error { background-color: #dc3545; }
+
+        @keyframes fadeOut {
+            0% {opacity: 1;}
+            80% {opacity: 1;}
+            100% {opacity: 0;}
+        }
+
+        /* Product Grid */
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 340px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .product-card img {
+            width: 100%;
+            max-width: 200px;
+            height: 200px;
+            object-fit: contain;
+            margin: 0 auto 12px;
+            display: block;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            padding: 8px;
+        }
+
+        .product-card h3 {
+            font-size: 18px;
+            color: #232f3e;
+            margin: 10px 0 5px;
+        }
+
+        .product-card p {
+            font-size: 14px;
+            color: #555;
+            margin: 4px 0;
+            min-height: 44px;
+        }
+
+        .price {
+            color: #b12704;
+            font-weight: 700;
+            margin: 6px 0;
+        }
+
+        .product-card form button {
+            background: linear-gradient(135deg, #ff9900, #e68a00);
+            border: none;
+            color: white;
+            padding: 10px 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .product-card form button:hover {
+            background: linear-gradient(135deg, #e68a00, #cc7a00);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            nav a {
+                margin: 5px 3px;
+                padding: 8px 12px;
+            }
+
+            .products {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 15px;
+            }
+
+            .product-card img {
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="container">
+    <h1>Shop</h1>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('cart') }}">Cart</a>
+        <a href="{{ url_for('purchase_history') }}">Purchase History</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <form method="GET" action="{{ url_for('shop') }}">
+            <input type="text" name="q" placeholder="Search products..." value="{{ request.args.get('q', '') }}">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <div class="products">
+        {% if products %}
+            {% for product in products %}
+                <div class="product-card">
+                    <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name }}">
+                    <h3>{{ product.name }}</h3>
+                    <p>{{ product.description or '' }}</p>
+                    <div class="price">₹{{ product.price }}</div>
+                    <p style="color:#555;">Stock: {{ product.stock }}</p>
+
+                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                        <button type="submit">Add to Cart</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align:center; color:#555; margin-top:20px;">No products found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+  setTimeout(() => {
+    const flashes = document.querySelectorAll('.flash');
+    flashes.forEach(f => f.remove());
+  }, 5000);
+</script>
+
+</body>
+</html>
